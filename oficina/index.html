@@ -91,15 +91,15 @@ const db={collection:c=>({onSnapshot:f=>{(subs[c]||=[]).push(f);setTimeout(()=>t
 window.claude={use:async n=>n==='db'?db:null};
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
 <script>
 // ---------- LA CASA EN 3D ----------
 // World: set(id,estado) · say(id,a,texto) · name(id,nombre) · select(id) · wave(id) · meet() · music(bool) · night(bool) · board(lineas)
 window.World=(()=>{
 const T=window.THREE,stage=document.getElementById('stage'),none=()=>{},stub={set:none,say:none,name:none,select:none,wave:none,meet:none,music:none,night:none,board:none,settled:async()=>{},onPick:none,onObject:none,ok:false};
 if(!T)return stub;
-let R;try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch{return stub}
+let R;try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch{document.getElementById('wait').textContent='Este navegador no puede dibujar en 3D. Ábrela con Chrome.';return stub}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,200),C=new T.OrbitControls(cam,R.domElement);
