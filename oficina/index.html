@@ -59,6 +59,7 @@ h1{font-size:27px;line-height:1.05;color:#0e2a3b}.night h1{color:#fff}
 #to{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none}
 #to button{flex:none;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:none;padding:0 15px}
 #to [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cl{margin-left:auto;align-self:center;background:var(--go);color:var(--goink);border-radius:99px;padding:9px 13px;font-weight:700;text-decoration:none;white-space:nowrap;font-size:14px}
 #mic{width:50px;height:50px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
 #voz{position:fixed;inset:0;z-index:50;background:#0e2a3bf2;color:#fff;display:none;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center}#voz.on{display:grid}#voz p{font-size:24px;line-height:1.25;max-width:22em}#vb{width:176px;height:176px;border-radius:50%;border:0;background:var(--go);color:var(--goink);display:grid;place-items:center}#voz.oye #vb{animation:oye 1.1s infinite}@keyframes oye{50%{box-shadow:0 0 0 26px #ff6b4a40}}
 #form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;max-width:900px;margin:auto}
@@ -71,30 +72,23 @@ dialog label{display:block;margin-top:12px}dialog input,dialog textarea{width:10
 <main id="stage"><div id="wait">Abriendo la oficina…</div>
 <div id="top"><h1>Mi oficina virtual</h1><div id="fun"><button id="demo">Ver ejemplo</button><button id="bChat">Charla</button><button id="bList">Libreta</button><button id="bMeet">Reunión</button><button id="bMusic">Música</button><button id="bNight">Noche</button></div></div>
 <section id="card" aria-live="polite"><b id="cname"></b> <span class="small" id="carea"></span><p id="cdo"></p><p class="small" id="ctask"></p><button class="x" id="cx" aria-label="Cerrar">×</button><div class="r"><button class="plain" id="chi">Saludar</button><button class="plain" id="ced">Cambiar nombre</button></div></section>
-<section id="sheet"><div id="tabs"><button class="plain" id="tChat">Charla</button><button class="plain" id="tList">Libreta</button><button class="x" id="sx" aria-label="Cerrar">×</button></div>
+<section id="sheet"><div id="tabs"><button class="plain" id="tChat">Charla</button><button class="plain" id="tList">Libreta</button><a id="cl" href="https://claude.ai/artifact/4JbCg76kbYVY81y4cHKZEG" target="_blank" rel="noopener">Abrir con Claude</a><button class="x" id="sx" aria-label="Cerrar">×</button></div>
 <div class="pane" id="pChat"><p class="small" id="note">Aquí queda todo lo que se dicen y sus respuestas.</p><div id="talk" aria-live="polite"></div></div>
 <div class="pane" id="pList"><p class="small">Lo que apuntan ellos y tú. También se ve en la pizarra.</p><form id="add"><textarea id="newt" aria-label="Tareas nuevas" placeholder="Añadir tarea (una por línea)" maxlength="3000"></textarea><select id="neww" aria-label="Para quién"></select><input type="date" id="newd" aria-label="Fecha"><button class="ok">Añadir</button></form><ul id="tasks"></ul></div></section></main>
 <div id="bar"><div id="to" role="group" aria-label="A quién va la orden"></div><form id="form"><textarea id="text" aria-label="Orden" maxlength="1500"></textarea><button type="button" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">Enviar</button></form></div>
 <section id="voz" aria-live="assertive"><p id="vq">Toca y habla</p><button type="button" id="vb" aria-label="Hablar"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="vt"></p><button type="button" class="plain" id="vx">Cerrar</button></section>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtitle"></h2><label for="dname">Nombre</label><input id="dname" maxlength="24" autocomplete="off"><label for="djob">De qué se ocupa</label><textarea id="djob" maxlength="500"></textarea><div class="acts"><button type="button" class="plain" id="dno">Cancelar</button><button type="button" class="ok" id="dok">Guardar</button></div></form></dialog>
 
-<style>#rt-bill,#rt-login ul,#rt-login .tag{display:none!important}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script src="../config.js"></script>
-<script src="../runtime.js"></script>
 <script>
-// Une la oficina con las cuentas, la base de datos y la IA de Mi Oficina (runtime.js).
+// La oficina abre directa, sin cuenta. Lo apuntado se guarda en este navegador.
 {
-const own={};let last={};
-const coll=(d,c)=>{const k='oficina_'+c;return d.collection(k)};
-document.title='Mi oficina virtual';
-window.claude={use:async n=>{
- if(n==='db')return own.db||(own.db=window.RT.use('db').then(d=>d&&{
-  collection:c=>({onSnapshot:(f,e)=>coll(d,c).onSnapshot(s=>{last[c]=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));f(s)},e)}),
-  doc:p=>{const[c,i]=p.split('/');return{set:v=>coll(d,c).doc(i).set(v),update:v=>coll(d,c).doc(i).set({...(last[c]||{})[i],...v}),delete:()=>coll(d,c).doc(i).delete()}}}));
- if(n==='sample')return own.ai||(own.ai=window.RT.use('sample').then(a=>{if(!a)return null;const m=p=>[{role:'user',content:p}],stop=o=>{if(o?.signal?.aborted)throw new Error('parado')};
-  const f=async(p,o)=>{const x=await a(m(p),{onText:o?.onText});stop(o);return x};f.json=async(p,o)=>{const x=await a.json(m(p));stop(o);return x};return f}));
- return null}};
+const K='oficina_casa',mem={agents:{},tasks:{}},subs={};
+try{Object.assign(mem,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
+const tell=c=>(subs[c]||[]).forEach(f=>f({docs:Object.entries(mem[c]||{}).map(([id,v])=>({id,data:()=>({...v})}))}));
+const put=(c,i,v)=>{mem[c]||={};if(v)mem[c][i]=v;else delete mem[c][i];try{localStorage.setItem(K,JSON.stringify(mem))}catch{}tell(c)};
+const db={collection:c=>({onSnapshot:f=>{(subs[c]||=[]).push(f);setTimeout(()=>tell(c))}}),
+ doc:p=>{const[c,i]=p.split('/');return{set:async v=>put(c,i,v),update:async v=>put(c,i,{...mem[c]?.[i],...v}),delete:async()=>put(c,i)}}};
+window.claude={use:async n=>n==='db'?db:null};
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -338,7 +332,7 @@ let shown=null; // a quien se le ve la ficha
 const paint=()=>{for(const a of A)W.name(a.id,a.name);
  $('to').innerHTML=[{id:'todos',name:'Todos'},...A].map(a=>`<button type="button" data-id="${a.id}" aria-pressed="${a.id===to}">${esc(a.name)}</button>`).join('');
  const nw=$('neww').value;$('neww').innerHTML=A.map(a=>`<option value="${a.id}">${esc(a.name)} · ${a.area}</option>`).join('');if(nw)$('neww').value=nw;
- $('text').placeholder=to==='todos'?'¿Qué tienen que hacer?':'Orden para '+by(to).name;
+ $('text').placeholder=to==='todos'?'Escribe aquí':'Orden para '+by(to).name;
  const c=shown&&by(shown);$('card').classList.toggle('on',!!c);if(c){const l=tasks.filter(t=>t.who===c.id&&!t.done);$('cname').textContent=c.name;$('carea').textContent=c.area+' · '+c.state;$('cdo').textContent=c.doing;$('ctask').textContent=l.length?(l.length===1?'1 pendiente: ':l.length+' pendientes. Primero: ')+[...l].sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'))[0].text:'Sin pendientes'}};
 const sheet=tab=>{$('sheet').classList.toggle('on',!!tab);if(!tab)return;for(const[k,b]of[['Chat','chat'],['List','list']]){$('t'+k).setAttribute('aria-pressed',tab===b);$('p'+k).style.display=tab===b?'':'none'}if(tab==='chat')$('pChat').scrollTop=1e6};
 const pick=id=>{to=id;shown=id==='todos'?null:id;paint();W.select(shown);try{history.replaceState(null,'','#'+id)}catch{}};
@@ -370,7 +364,7 @@ const context=(cal)=>`Hoy: ${new Date().toLocaleString('es-ES',{dateStyle:'full'
 async function order(text){
  const sample=await window.claude?.use?.('sample');
  mine(text);
- if(!sample){say('coordinador','jefe','Aquí no puedo conectar con la IA. Entra con tu cuenta, o pulsa «Ver ejemplo».',true);return}
+ if(!sample){const quien=to==='todos'?'coordinador':to,t='Apuntado en la libreta. Para que te contestemos, pulsa «Abrir con Claude».';await addTask({text:text.slice(0,200),date:'',who:quien});say(quien,'jefe',t,true);sheet('chat');W.leer?.(t);return}
  const me=ctl=new AbortController(),o={signal:me.signal,cache:false};button();
  const L=by('coordinador'),log=[];
  try{
@@ -456,7 +450,7 @@ const start=d=>{
   rec.onend=()=>{rec=null;$('voz').classList.remove('oye');if(!$('voz').classList.contains('on'))return;if(fin){$('voz').classList.remove('on');ask=true;order(fin)}else $('vq').textContent=/not-allowed|service/.test(err)?'Da permiso al micrófono en Chrome y toca otra vez.':'Toca y habla'};
   try{rec.start()}catch{rec=null}};
  $('mic').addEventListener('click',oir);$('vb').addEventListener('click',oir);$('vx').addEventListener('click',cerrar);
- const porVoz=async()=>{if(location.hash!=='#hablar')return;try{history.replaceState(null,'',location.pathname)}catch{}if(window.RT)await window.RT.use('db');$('vq').textContent='Toca y habla';$('voz').classList.add('on');try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted')oir()}catch{}};
+ const porVoz=async()=>{if(location.hash!=='#hablar')return;try{history.replaceState(null,'',location.pathname)}catch{}$('vq').textContent='Toca y habla';$('voz').classList.add('on');try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted')oir()}catch{}};
  porVoz();addEventListener('hashchange',porVoz);
  $('ced').addEventListener('click',()=>{const a=by(shown);$('dlg').dataset.id=a.id;$('dtitle').textContent=a.area;$('dname').value=a.name;$('djob').value=a.job;$('dlg').showModal()});
  $('chi').addEventListener('click',()=>W.wave(shown));$('cx').addEventListener('click',()=>pick('todos'));
