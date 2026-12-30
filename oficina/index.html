@@ -59,7 +59,9 @@ h1{font-size:27px;line-height:1.05;color:#0e2a3b}.night h1{color:#fff}
 #to{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none}
 #to button{flex:none;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:none;padding:0 15px}
 #to [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:900px;margin:auto}
+#mic{width:50px;height:50px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+#voz{position:fixed;inset:0;z-index:50;background:#0e2a3bf2;color:#fff;display:none;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center}#voz.on{display:grid}#voz p{font-size:24px;line-height:1.25;max-width:22em}#vb{width:176px;height:176px;border-radius:50%;border:0;background:var(--go);color:var(--goink);display:grid;place-items:center}#voz.oye #vb{animation:oye 1.1s infinite}@keyframes oye{50%{box-shadow:0 0 0 26px #ff6b4a40}}
+#form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;max-width:900px;margin:auto}
 #text{resize:none;height:50px;border-radius:16px;border:1.5px solid var(--soft);background:var(--box);padding:12px 14px;width:100%}
 #send,.ok{border:0;border-radius:16px;background:var(--go);color:var(--goink);padding:0 20px;font-weight:700;min-height:50px}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#0009}
@@ -72,7 +74,8 @@ dialog label{display:block;margin-top:12px}dialog input,dialog textarea{width:10
 <section id="sheet"><div id="tabs"><button class="plain" id="tChat">Charla</button><button class="plain" id="tList">Libreta</button><button class="x" id="sx" aria-label="Cerrar">×</button></div>
 <div class="pane" id="pChat"><p class="small" id="note">Aquí queda todo lo que se dicen y sus respuestas.</p><div id="talk" aria-live="polite"></div></div>
 <div class="pane" id="pList"><p class="small">Lo que apuntan ellos y tú. También se ve en la pizarra.</p><form id="add"><textarea id="newt" aria-label="Tareas nuevas" placeholder="Añadir tarea (una por línea)" maxlength="3000"></textarea><select id="neww" aria-label="Para quién"></select><input type="date" id="newd" aria-label="Fecha"><button class="ok">Añadir</button></form><ul id="tasks"></ul></div></section></main>
-<div id="bar"><div id="to" role="group" aria-label="A quién va la orden"></div><form id="form"><textarea id="text" aria-label="Orden" maxlength="1500"></textarea><button id="send">Enviar</button></form></div>
+<div id="bar"><div id="to" role="group" aria-label="A quién va la orden"></div><form id="form"><textarea id="text" aria-label="Orden" maxlength="1500"></textarea><button type="button" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">Enviar</button></form></div>
+<section id="voz" aria-live="assertive"><p id="vq">Toca y habla</p><button type="button" id="vb" aria-label="Hablar"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="vt"></p><button type="button" class="plain" id="vx">Cerrar</button></section>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtitle"></h2><label for="dname">Nombre</label><input id="dname" maxlength="24" autocomplete="off"><label for="djob">De qué se ocupa</label><textarea id="djob" maxlength="500"></textarea><div class="acts"><button type="button" class="plain" id="dno">Cancelar</button><button type="button" class="ok" id="dok">Guardar</button></div></form></dialog>
 
 <style>#rt-bill,#rt-login ul,#rt-login .tag{display:none!important}</style>
@@ -389,7 +392,7 @@ async function order(text){
    const r=await sample.json(`${RULES}\nEres ${a.name}, de ${a.area}. Te ocupas de: ${a.job}\n${ctx}\n\nORDEN DEL JEFE: ${text}\nLO DICHO HASTA AHORA:\n${log.join('\n')||'nada'}\n\nTE TOCA: ${t.encargo}\n\nResponde SOLO JSON: {"dice":"tu respuesta, 1 a 4 frases, o el texto completo si te piden redactar algo","tareas":[{"texto":"tarea nueva que no esté ya en la libreta","fecha":"AAAA-MM-DD o vacío"}],"pregunta":{"a":"id de un compañero","texto":"pregunta corta"}}. tareas puede ser []. pregunta es null salvo que de verdad necesites algo del área de otro.`,o);
    const q=r?.pregunta,b=q&&by(q.a);
    const text2=String(r?.dice||'No tengo nada que añadir.');
-   say(a.id,solo&&!log.length?'jefe':'coordinador',text2,solo&&!log.length&&!(b&&b!==a));log.push(`${a.name}: ${text2}`);await W.settled(a.id);if(solo&&!log[1]&&!(b&&b!==a))sheet('chat');
+   say(a.id,solo&&!log.length?'jefe':'coordinador',text2,solo&&!log.length&&!(b&&b!==a));log.push(`${a.name}: ${text2}`);await W.settled(a.id);if(solo&&!log[1]&&!(b&&b!==a)){sheet('chat');W.leer?.(text2)}
    for(const k of (r?.tareas||[]).slice(0,3))if(k?.texto)await addTask({text:String(k.texto).slice(0,200),date:/^\d{4}-\d\d-\d\d$/.test(k.fecha)?k.fecha:'',who:a.id});
    if(b&&b!==a&&b!==L&&!asked&&calls<4){asked=true;say(a.id,b.id,q.texto);await W.settled(a.id);log.push(`${a.name} a ${b.name}: ${q.texto}`);queue.unshift({quien:b.id,encargo:q.texto})}
    set(a,'Libre','Terminó: '+(t.encargo.length>70?t.encargo.slice(0,68)+'…':t.encargo),true);
@@ -398,7 +401,7 @@ async function order(text){
    set(L,'Escribiendo','Junta las respuestas para ti',true);
    const p=say('coordinador','jefe','¡Ya lo tengo!');p.textContent='…';p.parentNode.parentNode.classList.add('end');sheet('chat');
    const f=await sample(`${RULES}\nEres ${L.name}, coordinador.\n${ctx}\n\nORDEN DEL JEFE: ${text}\nCONVERSACIÓN DEL EQUIPO:\n${log.join('\n')||'nadie tuvo que intervenir'}\n\nDale al jefe la respuesta final en texto normal, sin formato: primero la conclusión, luego qué tiene que hacer él. Máximo 5 frases, pero si pidió un texto redactado, dalo entero.`,{...o,onText:x=>{p.textContent=x.text}});
-   p.textContent=f.text;$('pChat').scrollTop=1e6;
+   p.textContent=f.text;$('pChat').scrollTop=1e6;W.leer?.(f.text);
   }
   set(L,'Libre','Terminó: '+(text.length>70?text.slice(0,68)+'…':text),true);
  }catch(e){
@@ -441,6 +444,20 @@ const start=d=>{
  $('text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();$('form').requestSubmit()}});
  $('demo').addEventListener('click',()=>{if(!ctl){pick('todos');demo()}});
  $('add').addEventListener('submit',async e=>{e.preventDefault();const l=$('newt').value.split('\n').map(x=>x.replace(/^[-*•\s]+/,'').trim()).filter(Boolean).slice(0,40);$('newt').value='';for(const x of l)await addTask({text:x.slice(0,200),date:$('newd').value,who:$('neww').value})});
+ // hablar: #hablar abre el microfono grande (es lo que abre el boton del widget)
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ask=false;
+ const leer=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,900));u.lang='es-ES';u.voice=speechSynthesis.getVoices().find(v=>/^es[-_]ES/i.test(v.lang))||null;speechSynthesis.speak(u)}catch{}};W.leer=t=>{if(ask){ask=false;leer(t)}};
+ const cerrar=()=>{rec&&rec.abort();$('voz').classList.remove('on','oye')};
+ const oir=()=>{$('voz').classList.add('on');$('vt').textContent='';if(ctl){$('vq').textContent='Todavía están con la orden anterior. Espera a que terminen.';return}if(!SR){$('vq').textContent='Este navegador no deja hablar. Ábrelo con Chrome, o usa el micrófono del teclado.';return}if(rec){rec.stop();return}
+  try{speechSynthesis.cancel()}catch{}let fin='',err='';rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=false;
+  rec.onstart=()=>{$('voz').classList.add('oye');$('vq').textContent='Te escucho…'};
+  rec.onresult=e=>{fin=[...e.results].map(x=>x[0].transcript).join(' ').trim();$('vt').textContent=fin};
+  rec.onerror=e=>{err=e.error};
+  rec.onend=()=>{rec=null;$('voz').classList.remove('oye');if(!$('voz').classList.contains('on'))return;if(fin){$('voz').classList.remove('on');ask=true;order(fin)}else $('vq').textContent=/not-allowed|service/.test(err)?'Da permiso al micrófono en Chrome y toca otra vez.':'Toca y habla'};
+  try{rec.start()}catch{rec=null}};
+ $('mic').addEventListener('click',oir);$('vb').addEventListener('click',oir);$('vx').addEventListener('click',cerrar);
+ const porVoz=async()=>{if(location.hash!=='#hablar')return;try{history.replaceState(null,'',location.pathname)}catch{}if(window.RT)await window.RT.use('db');$('vq').textContent='Toca y habla';$('voz').classList.add('on');try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted')oir()}catch{}};
+ porVoz();addEventListener('hashchange',porVoz);
  $('ced').addEventListener('click',()=>{const a=by(shown);$('dlg').dataset.id=a.id;$('dtitle').textContent=a.area;$('dname').value=a.name;$('djob').value=a.job;$('dlg').showModal()});
  $('chi').addEventListener('click',()=>W.wave(shown));$('cx').addEventListener('click',()=>pick('todos'));
  $('bChat').addEventListener('click',()=>sheet('chat'));$('bList').addEventListener('click',()=>sheet('list'));$('tChat').addEventListener('click',()=>sheet('chat'));$('tList').addEventListener('click',()=>sheet('list'));$('sx').addEventListener('click',()=>sheet(null));
