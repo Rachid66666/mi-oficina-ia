@@ -21,7 +21,7 @@ h1,h2,p{margin:0}.small{font-size:14px;color:var(--soft)}
 .plain{background:none;border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
+</head><style>#form,#to,#bList,#bChat,#tabs #cl{display:none!important}#ir{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:18px;background:var(--go);color:var(--goink);font-weight:700;font-size:19px;text-decoration:none;max-width:900px;margin:4px auto}#voz a{color:inherit;text-decoration:none}</style>
 <body>
 <style>
 #stage{position:relative;overflow:hidden;background:#6fd0d6}
@@ -75,7 +75,7 @@ dialog label{display:block;margin-top:12px}dialog input,dialog textarea{width:10
 <section id="sheet"><div id="tabs"><button class="plain" id="tChat">Charla</button><button class="plain" id="tList">Libreta</button><a id="cl" href="https://claude.ai/artifact/4JbCg76kbYVY81y4cHKZEG" target="_blank" rel="noopener">Abrir con Claude</a><button class="x" id="sx" aria-label="Cerrar">×</button></div>
 <div class="pane" id="pChat"><p class="small" id="note">Aquí queda todo lo que se dicen y sus respuestas.</p><div id="talk" aria-live="polite"></div></div>
 <div class="pane" id="pList"><p class="small">Lo que apuntan ellos y tú. También se ve en la pizarra.</p><form id="add"><textarea id="newt" aria-label="Tareas nuevas" placeholder="Añadir tarea (una por línea)" maxlength="3000"></textarea><select id="neww" aria-label="Para quién"></select><input type="date" id="newd" aria-label="Fecha"><button class="ok">Añadir</button></form><ul id="tasks"></ul></div></section></main>
-<div id="bar"><div id="to" role="group" aria-label="A quién va la orden"></div><form id="form"><textarea id="text" aria-label="Orden" maxlength="1500"></textarea><button type="button" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">Enviar</button></form></div>
+<div id="bar"><a id="ir" href="https://claude.ai/artifact/4JbCg76kbYVY81y4cHKZEG"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Hablar con el equipo</a><div id="to" role="group" aria-label="A quién va la orden"></div><form id="form"><textarea id="text" aria-label="Orden" maxlength="1500"></textarea><button type="button" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">Enviar</button></form></div>
 <section id="voz" aria-live="assertive"><p id="vq">Toca y habla</p><button type="button" id="vb" aria-label="Hablar"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="vt"></p><button type="button" class="plain" id="vx">Cerrar</button></section>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtitle"></h2><label for="dname">Nombre</label><input id="dname" maxlength="24" autocomplete="off"><label for="djob">De qué se ocupa</label><textarea id="djob" maxlength="500"></textarea><div class="acts"><button type="button" class="plain" id="dno">Cancelar</button><button type="button" class="ok" id="dok">Guardar</button></div></form></dialog>
 
@@ -450,7 +450,7 @@ const start=d=>{
   rec.onend=()=>{rec=null;$('voz').classList.remove('oye');if(!$('voz').classList.contains('on'))return;if(fin){$('voz').classList.remove('on');ask=true;order(fin)}else $('vq').textContent=/not-allowed|service/.test(err)?'Da permiso al micrófono en Chrome y toca otra vez.':'Toca y habla'};
   try{rec.start()}catch{rec=null}};
  $('mic').addEventListener('click',oir);$('vb').addEventListener('click',oir);$('vx').addEventListener('click',cerrar);
- const porVoz=async()=>{if(location.hash!=='#hablar')return;try{history.replaceState(null,'',location.pathname)}catch{}$('vq').textContent='Toca y habla';$('voz').classList.add('on');try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted')oir()}catch{}};
+ const porVoz=async()=>{return;try{history.replaceState(null,'',location.pathname)}catch{}$('vq').textContent='Toca y habla';$('voz').classList.add('on');try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted')oir()}catch{}};
  porVoz();addEventListener('hashchange',porVoz);
  $('ced').addEventListener('click',()=>{const a=by(shown);$('dlg').dataset.id=a.id;$('dtitle').textContent=a.area;$('dname').value=a.name;$('djob').value=a.job;$('dlg').showModal()});
  $('chi').addEventListener('click',()=>W.wave(shown));$('cx').addEventListener('click',()=>pick('todos'));
@@ -460,7 +460,7 @@ const start=d=>{
  let ac=null,tune=0;const music=()=>{const on=!tune;$('bMusic').textContent=on?'Parar música':'Música';W.music(on);if(!on){clearInterval(tune);tune=0;return}sheet(null);try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}let n=0;const mel=[0,4,7,9,7,4,2,4,0,4,7,12,9,7,4,2];
   tune=setInterval(()=>{if(ac&&!document.hidden){const beep=(f,v,l,w)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+l);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+l)};beep(392*2**(mel[n%16]/12),.09,.3,'triangle');if(n%4===0)beep(98*2**([0,5,7,0][n/4%4|0]/12),.13,.45,'sine')}n++},210)};
  $('bMusic').addEventListener('click',music);
- W.onPick=id=>{sheet(null);pick(id)};W.onObject=k=>{if(k==='board')sheet('list');if(k==='radio')music()};
+ W.onPick=id=>{sheet(null);pick(id)};W.onObject=k=>{if(k==='radio')music()};
  addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='todos'||by(h))pick(h)});
  window.claude?.hot?.snapshot?.(()=>({t:$('text').value}));
  window.claude?.use?.('mcp').then(m=>{mcp=m}).catch(()=>{});
